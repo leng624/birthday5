@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="description" content="一份特别的时光纪念页，献给挚友">
+    <meta name="theme-color" content="#f5f0eb">
+    <title>时光纪 · 挚友 | 特别的日子</title>
+    <style>
+        /* --------------------------------
+        RESET & BASE
+        --------------------------------- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            min-height: 100vh;
+            background: #faf7f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            transition: background-color 0.8s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+        }
+
+        /* 动态背景层 - 企业级大气质感 */
+        .bg-ambient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .bg-gradient {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transition: background 1.2s ease;
+        }
+
+        .bg-grain {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        /* 粒子画布 */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* 主卡片 - 玻璃质感 + 高级阴影 */
+        .hero-card {
+            position: relative;
+            z-index: 20;
+            max-width: 760px;
+            width: 90%;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(20px);
+            border-radius: 64px;
+            padding: 56px 48px;
+            box-shadow: 0 35px 70px -20px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+            transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1), box-shadow 0.4s;
+            animation: cardGlow 4s infinite alternate;
+        }
+
+        @keyframes cardGlow {
+            0% { box-shadow: 0 35px 70px -20px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.6) inset; }
+            100% { box-shadow: 0 45px 85px -15px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.9) inset; }
+        }
+
+        /* 装饰性浮动元素 */
+        .floating-icon {
+            position: absolute;
+            pointer-events: none;
+            font-size: 32px;
+            opacity: 0.2;
+            z-index: 5;
+            animation: floatIcon 18s infinite alternate ease-in-out;
+        }
+
+        @keyframes floatIcon {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(35px, -25px) rotate(12deg); }
+        }
+
+        /* 标题区域 */
+        .title-section {
+            text-align: center;
+            margin-bottom: 32px;
+            position: relative;
+        }
+
+        .main-title {
+            font-size: 3.8rem;
+            font-weight: 750;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #c07a5b, #e09d7c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 12px;
+            animation: titleFade 0.8s ease;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            font-weight: 450;
+            color: #7f6b5c;
+            letter-spacing: 0.3px;
+            opacity: 0.8;
+        }
+
+        /* 祝福卡片 */
+        .blessing-card {
+            background: rgba(255, 248, 240, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 28px 24px;
+            margin: 28px 0 32px;
+            text-align: center;
+            font-size: 1rem;
+            line-height: 1.65;
+            color: #4e3e32;
+            border: 1px solid rgba(255, 235, 215, 0.8);
+            transition: all 0.3s;
+        }
+
+        /* 相识记忆区块 */
+        .memory-block {
+            background: rgba(255, 250, 245, 0.75);
+            backdrop-filter: blur(8px);
+            border-radius: 56px;
+            padding: 28px 24px;
+            margin: 32px 0;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 230, 210, 0.6);
+        }
+
+        .memory-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #b48768;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        .date-badge {
+            display: inline-block;
+            background: rgba(255, 245, 235, 0.9);
+            padding: 10px 28px;
+            border-radius: 80px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 12px 0 20px;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            letter-spacing: 2px;
+        }
+
+        .days-counter {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 10px;
+            background: rgba(255, 245, 235, 0.85);
+            padding: 12px 32px;
+            border-radius: 80px;
+            margin-top: 8px;
+        }
+
+        .days-number {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1;
+            min-width: 90px;
+            transition: all 0.2s;
+        }
+
+        .days-text {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .memory-quote {
+            margin-top: 28px;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(150, 120, 100, 0.2);
+            padding-top: 20px;
+            font-style: normal;
+            color: #7b5d48;
+        }
+
+        /* 密码提示 */
+        .password-hint {
+            text-align: center;
+            margin: 28px auto 0;
+            padding: 12px 28px;
+            background: rgba(255, 245, 235, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 60px;
+            width: fit-content;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 220, 190, 0.6);
+        }
+
+        .password-hint:hover {
+            background: rgba(255, 240, 225, 0.9);
+            transform: scale(1.02);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.05);
+        }
+
+        /* 底部 */
+        .footer-note {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.7rem;
+            opacity: 0.5;
+            letter-spacing: 1px;
+        }
+
+        /* 动画关键帧 */
+        @keyframes titleFade {
+            0% { opacity: 0; transform: translateY(15px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-item {
+            opacity: 0;
+            animation: slideUp 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+        }
+
+        .title-section { animation-delay: 0.05s; }
+        .blessing-card { animation-delay: 0.18s; }
+        .memory-block { animation-delay: 0.32s; }
+        .password-hint { animation-delay: 0.48s; }
+        .footer-note { animation-delay: 0.62s; }
+
+        /* 响应式 */
+        @media (max-width: 680px) {
+            .hero-card {
+                padding: 40px 28px;
+                width: 92%;
+            }
+            .main-title {
+                font-size: 2.5rem;
+            }
+            .date-badge {
+                font-size: 1.4rem;
+                padding: 6px 20px;
+            }
+            .days-number {
+                font-size: 2.2rem;
+                min-width: 70px;
+            }
+            .blessing-card, .memory-block {
+                padding: 20px 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-card {
+                padding: 32px 20px;
+            }
+            .main-title {
+                font-size: 2rem;
+            }
+            .days-counter {
+                padding: 8px 20px;
+            }
+        }
+
+        /* 数字滚动光效 */
+        @keyframes numberPop {
+            0% { text-shadow: 0 0 0px currentColor; transform: scale(1); }
+            50% { text-shadow: 0 0 12px currentColor; transform: scale(1.05); }
+            100% { text-shadow: 0 0 0px currentColor; transform: scale(1); }
+        }
+        .number-glow {
+            animation: numberPop 0.4s ease-out;
+        }
+
+        /* 主题独立色彩 (动态覆盖) */
+        body[data-theme="spring"] .main-title { background: linear-gradient(135deg, #6a994e, #9ac474); background-clip: text; -webkit-background-clip: text; }
+        body[data-theme="summer"] .main-title { background: linear-gradient(135deg, #2c7da0, #5fa7c7); background-clip: text; -webkit-background-clip: text; }
+        body[data-theme="autumn"] .main-title { background: linear-gradient(135deg, #c26e38, #e09d5e); background-clip: text; -webkit-background-clip: text; }
+        body[data-theme="winter"] .main-title { background: linear-gradient(135deg, #547a9e, #8eb3cc); background-clip: text; -webkit-background-clip: text; }
+        body[data-theme="birthday"] .main-title { background: linear-gradient(135deg, #e0694b, #ff9a7a); background-clip: text; -webkit-background-clip: text; }
+        body[data-theme="anniversary"] .main-title { background: linear-gradient(135deg, #8b6cb0, #b48ed6); background-clip: text; -webkit-background-clip: text; }
+
+        /* 无障碍焦点样式 */
+        .password-hint:focus-visible {
+            outline: 2px solid #b48768;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-ambient">
+        <div class="bg-gradient" id="bgGradient"></div>
+        <div class="bg-grain"></div>
+    </div>
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="hero-card">
+        <div class="title-section animate-item">
+            <h1 class="main-title" id="mainTitle">时光纪</h1>
+            <div class="subtitle" id="subtitle">献给特别的你</div>
+        </div>
+
+        <div class="blessing-card animate-item" id="blessingText">
+            <!-- 动态内容 -->
+        </div>
+
+        <div class="memory-block animate-item">
+            <div class="memory-label">✦ 我们相识的日子 ✦</div>
+            <div class="date-badge" id="meetDateDisplay">2025.09.19</div>
+            <div class="days-counter">
+                <span class="days-text">相伴</span>
+                <span id="daysCount" class="days-number">0</span>
+                <span class="days-text">天</span>
+            </div>
+            <div class="memory-quote" id="memoryQuote">
+                “ 相遇是春风十里，原来是你。<br>感谢时光，让我们成为挚友。 ”
+            </div>
+        </div>
+
+        <div class="password-hint animate-item" id="passwordHint" tabindex="0" role="button" aria-label="点击查看密码提示">
+            🔒 有些特别的东西，需要用那个特别的日子开启
+        </div>
+
+        <div class="footer-note animate-item" id="footerText">
+            ✨ 愿你被世界温柔以待 ✨
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 企业级时间主题控制模块
+        // 支持动态切换主题：春/夏/秋/冬 / 生日 / 相识一周年
+        // 包含粒子背景、数字动画、渐变背景自适应等
+        // ============================================================
+
+        (function() {
+            // ---------- 核心日期配置 ----------
+            const CONFIG = {
+                BIRTHDAY_MONTH: 3,    // 4月 (0-index)
+                BIRTHDAY_DAY: 2,
+                MEET_YEAR: 2025,
+                MEET_MONTH: 8,         // 9月
+                MEET_DAY: 19,
+                ANNIVERSARY_YEAR: 2026,
+                ANNIVERSARY_MONTH: 8,
+                ANNIVERSARY_DAY: 19
+            };
+
+            // 获取当前真实日期（可被模拟覆盖，便于测试）
+            let now = new Date();
+            // 如果有URL参数 ?date=YYYY-MM-DD 则模拟（用于测试）
+            const urlParams = new URLSearchParams(window.location.search);
+            const mockDateStr = urlParams.get('date');
+            if (mockDateStr && /^\d{4}-\d{2}-\d{2}$/.test(mockDateStr)) {
+                now = new Date(mockDateStr);
+                console.log(`[模拟模式] 当前日期设置为: ${mockDateStr}`);
+            }
+
+            const currentYear = now.getFullYear();
+            const currentMonth = now.getMonth();
+            const currentDay = now.getDate();
+
+            // 判断主题
+            let theme = 'spring';
+            const isBirthday = (currentMonth === CONFIG.BIRTHDAY_MONTH && currentDay === CONFIG.BIRTHDAY_DAY);
+            const isAnniversary = (currentYear === CONFIG.ANNIVERSARY_YEAR && 
+                                   currentMonth === CONFIG.ANNIVERSARY_MONTH && 
+                                   currentDay === CONFIG.ANNIVERSARY_DAY);
+            
+            if (isBirthday) theme = 'birthday';
+            else if (isAnniversary) theme = 'anniversary';
+            else {
+                // 北半球季节: 3-5月春，6-8月夏，9-11月秋，12-2月冬
+                if (currentMonth >= 2 && currentMonth <= 4) theme = 'spring';
+                else if (currentMonth >= 5 && currentMonth <= 7) theme = 'summer';
+                else if (currentMonth >= 8 && currentMonth <= 10) theme = 'autumn';
+                else theme = 'winter';
+            }
+
+            // 应用主题到 body
+            document.body.setAttribute('data-theme', theme);
+
+            // ---------- 主题视觉资源 (渐变背景, 浮动图标, 文案) ----------
+            const THEMES = {
+                spring: {
+                    bgGradient: 'radial-gradient(circle at 20% 30%, #eef3e0, #dde8ce)',
+                    title: '春日来信 🌸',
+                    subtitle: '万物复苏，心意如初',
+                    blessing: '🌿 春天是一切美好的开始 🌿<br>愿你像春风一样自由，像花朵一样灿烂。<br>虽然今天不是生日，但依旧想把祝福送给你。',
+                    quote: (days) => `“ 我们的故事始于秋天，却在每一个春天发芽。<br>相识 ${days} 天，感谢时光让我们成为挚友。 ”`,
+                    hint: '🌸 藏在季节里的秘密，用那个特别的日子解锁 🌸',
+                    footer: '✨ 愿你如春日般温柔明亮 ✨',
+                    floatingIcons: ['🌸', '🌱', '🍃', '🌼']
+                },
+                summer: {
+                    bgGradient: 'radial-gradient(circle at 70% 20%, #b9e2fa, #9ac9f0)',
+                    title: '夏日海风 🌊',
+                    subtitle: '热浪与清甜，皆为你',
+                    blessing: '☀️ 夏天是橘子汽水味的浪漫 ☀️<br>愿你的每一天都充满热情与清凉。<br>即使不是生日，也想对你说声珍重。',
+                    quote: (days) => `“ 相识于秋天，相伴过盛夏。<br>第 ${days} 天，友谊永远热烈。 ”`,
+                    hint: '🏖️ 一把钥匙藏于初见的日子，等待开启 🏖️',
+                    footer: '🌊 愿你夏日清凉，万事胜意 🌊',
+                    floatingIcons: ['🌊', '☀️', '🐚', '🍉']
+                },
+                autumn: {
+                    bgGradient: 'radial-gradient(circle at 30% 60%, #fae8ce, #f5ddbb)',
+                    title: '秋日私语 🍂',
+                    subtitle: '金风玉露，相逢如诗',
+                    blessing: '🍁 秋天是收获的季节 🍁<br>愿你所遇皆温柔，所得皆所期。<br>在这个金色的时光里，悄悄为你祝福。',
+                    quote: (days) => `“ 我们在秋天相遇，从此每个秋天都有了意义。<br>相识 ${days} 天，友谊如银杏般灿烂。 ”`,
+                    hint: '🍂 有一份心意，用初秋的日子来开启 🍂',
+                    footer: '🍁 愿你秋日静好，岁岁安然 🍁',
+                    floatingIcons: ['🍁', '🌾', '🍂', '🌰']
+                },
+                winter: {
+                    bgGradient: 'radial-gradient(circle at 80% 70%, #e2edf8, #d0e2f0)',
+                    title: '冬日暖阳 ❄️',
+                    subtitle: '雪落无声，温情长存',
+                    blessing: '☃️ 冬天是围炉夜话的温柔 ☃️<br>愿你在寒冷的日子里，总有温暖相伴。<br>即使没有蜡烛，祝福也不会缺席。',
+                    quote: (days) => `“ 相识的第 ${days} 天，我们的友谊像冬日的炉火。<br>从秋天开始，温暖四季。 ”`,
+                    hint: '🎁 用那个特殊的日子，打开冬日的秘密 🎁',
+                    footer: '❄️ 愿你冬日温暖，幸福常伴 ❄️',
+                    floatingIcons: ['❄️', '☃️', '⛄', '✨']
+                },
+                birthday: {
+                    bgGradient: 'radial-gradient(circle at 40% 40%, #ffe4da, #ffd0be)',
+                    title: '生日快乐 🎂',
+                    subtitle: '今天，全世界都为你加冕',
+                    blessing: '🎈 致我最好的挚友 🎈<br>新的一岁，愿你健康、自在、永远明亮。<br>谢谢你一直以来的陪伴，生日快乐！',
+                    quote: (days) => `“ 从2025年9月19日相遇，到今天已经 ${days} 天。<br>每一次回忆都闪闪发光。 ”`,
+                    hint: '🔐 特别的日子，有份心意等你开启（密码藏在我们的初识日里）',
+                    footer: '🎂 愿你岁岁常欢愉 🎂',
+                    floatingIcons: ['🎂', '🎈', '🎁', '🎉']
+                },
+                anniversary: {
+                    bgGradient: 'radial-gradient(circle at 55% 45%, #e9def5, #ddcef0)',
+                    title: '相识一周年纪念 ❤️',
+                    subtitle: '365天，感谢有你',
+                    blessing: '✨ 一年前的今天，我们初次相遇 ✨<br>时光酿出最珍贵的友谊，感谢有你。<br>愿我们的故事，继续温暖漫长。',
+                    quote: (days) => `“ 2025.09.19 — 2026.09.19<br>整整365天的陪伴，挚友如你，何其有幸。 ”`,
+                    hint: '🔑 有些东西，需要那个特别的日子才能打开（还记得是哪一天吗）',
+                    footer: '💜 一周年纪念 · 友谊万岁 💜',
+                    floatingIcons: ['💜', '✨', '💫', '🌟']
+                }
+            };
+
+            const activeTheme = THEMES[theme];
+            
+            // 更新背景渐变
+            const bgGradientDiv = document.getElementById('bgGradient');
+            if (bgGradientDiv) {
+                bgGradientDiv.style.background = activeTheme.bgGradient;
+            }
+
+            // 更新标题和副标题
+            document.getElementById('mainTitle').innerText = activeTheme.title;
+            document.getElementById('subtitle').innerText = activeTheme.subtitle;
+
+            // 更新祝福语
+            document.getElementById('blessingText').innerHTML = activeTheme.blessing;
+
+            // 计算相识天数
+            const meetDate = new Date(CONFIG.MEET_YEAR, CONFIG.MEET_MONTH, CONFIG.MEET_DAY);
+            const today = new Date(currentYear, currentMonth, currentDay);
+            let daysDiff = Math.floor((today - meetDate) / (1000 * 60 * 60 * 24));
+            if (daysDiff < 0) daysDiff = 0;
+
+            const daysSpan = document.getElementById('daysCount');
+            
+            // 数字滚动动画 (企业级精致)
+            let currentNumber = 0;
+            const targetNumber = daysDiff;
+            const duration = 1600; // ms
+            const stepTime = 20;
+            const steps = duration / stepTime;
+            const increment = targetNumber / steps;
+            let step = 0;
+            let intervalId = null;
+            
+            function startNumberAnimation() {
+                if (intervalId) clearInterval(intervalId);
+                intervalId = setInterval(() => {
+                    if (step < steps) {
+                        currentNumber += increment;
+                        daysSpan.innerText = Math.floor(currentNumber);
+                        step++;
+                    } else {
+                        daysSpan.innerText = targetNumber;
+                        clearInterval(intervalId);
+                        // 添加光效
+                        daysSpan.classList.add('number-glow');
+                        setTimeout(() => daysSpan.classList.remove('number-glow'), 500);
+                    }
+                }, stepTime);
+            }
+            startNumberAnimation();
+
+            // 更新相识引语 (并加入特殊纪念日额外文字)
+            let quoteHtml = activeTheme.quote(daysDiff);
+            if (daysDiff === 100) quoteHtml += '<div style="margin-top:12px; font-size:0.85rem; opacity:0.8;">🎉 相识100天纪念 🎉</div>';
+            else if (daysDiff === 200) quoteHtml += '<div style="margin-top:12px; font-size:0.85rem; opacity:0.8;">✨ 相伴200天 ✨</div>';
+            else if (daysDiff === 365 && theme !== 'anniversary') quoteHtml += '<div style="margin-top:12px; font-size:0.85rem; opacity:0.8;">💫 相遇一周年 💫</div>';
+            document.getElementById('memoryQuote').innerHTML = quoteHtml;
+
+            // 更新提示和底部
+            document.getElementById('passwordHint').innerHTML = activeTheme.hint;
+            document.getElementById('footerText').innerHTML = activeTheme.footer;
+
+            // 添加浮动装饰图标 (根据主题)
+            const floatingContainer = document.createElement('div');
+            floatingContainer.className = 'floating-icons-container';
+            floatingContainer.style.position = 'fixed';
+            floatingContainer.style.top = '0';
+            floatingContainer.style.left = '0';
+            floatingContainer.style.width = '100%';
+            floatingContainer.style.height = '100%';
+            floatingContainer.style.pointerEvents = 'none';
+            floatingContainer.style.zIndex = '5';
+            document.body.appendChild(floatingContainer);
+            
+            const icons = activeTheme.floatingIcons;
+            for (let i = 0; i < 14; i++) {
+                const icon = document.createElement('div');
+                icon.className = 'floating-icon';
+                icon.innerHTML = icons[i % icons.length];
+                const size = Math.random() * 28 + 20;
+                icon.style.fontSize = size + 'px';
+                icon.style.left = Math.random() * 100 + '%';
+                icon.style.top = Math.random() * 100 + '%';
+                icon.style.animationDuration = (Math.random() * 20 + 14) + 's';
+                icon.style.animationDelay = (Math.random() * 8) + 's';
+                icon.style.opacity = Math.random() * 0.2 + 0.08;
+                floatingContainer.appendChild(icon);
+            }
+
+            // ---------- 粒子系统 (企业级动效) ----------
+            const canvas = document.getElementById('particleCanvas');
+            let ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+
+            function initParticleSystem() {
+                const PARTICLE_COUNT = 85;
+                particles = [];
+                for (let i = 0; i < PARTICLE_COUNT; i++) {
+                    particles.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        radius: Math.random() * 3 + 1.2,
+                        alpha: Math.random() * 0.5 + 0.1,
+                        vx: (Math.random() - 0.5) * 0.25,
+                        vy: (Math.random() - 0.5) * 0.15,
+                    });
+                }
+            }
+
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+                initParticleSystem();
+            }
+
+            function animateParticles() {
+                if (!ctx) return;
+                ctx.clearRect(0, 0, width, height);
+                for (let p of particles) {
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    // 根据主题调整粒子颜色
+                    let color = 'rgba(255, 235, 210, 0.6)';
+                    if (theme === 'spring') color = 'rgba(150, 190, 100, 0.4)';
+                    if (theme === 'summer') color = 'rgba(100, 170, 210, 0.4)';
+                    if (theme === 'autumn') color = 'rgba(210, 130, 70, 0.4)';
+                    if (theme === 'winter') color = 'rgba(140, 180, 210, 0.4)';
+                    if (theme === 'birthday') color = 'rgba(230, 120, 90, 0.5)';
+                    if (theme === 'anniversary') color = 'rgba(160, 110, 190, 0.5)';
+                    ctx.fillStyle = color;
+                    ctx.fill();
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0) p.x = width;
+                    if (p.x > width) p.x = 0;
+                    if (p.y < 0) p.y = height;
+                    if (p.y > height) p.y = 0;
+                }
+                requestAnimationFrame(animateParticles);
+            }
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+            });
+            resizeCanvas();
+            animateParticles();
+
+            // 密码提示点击交互 (复制或弹出toast)
+            const hintBox = document.getElementById('passwordHint');
+            hintBox.addEventListener('click', () => {
+                const password = '919';
+                // 优雅复制提示
+                navigator.clipboard.writeText(password).then(() => {
+                    // 轻提示（原生alert过于粗暴，改用优雅的临时浮动提示）
+                    const toast = document.createElement('div');
+                    toast.innerText = `🔑 密码 "${password}" 已复制`;
+                    toast.style.position = 'fixed';
+                    toast.style.bottom = '30px';
+                    toast.style.left = '50%';
+                    toast.style.transform = 'translateX(-50%)';
+                    toast.style.backgroundColor = 'rgba(0,0,0,0.7)';
+                    toast.style.color = '#fff';
+                    toast.style.padding = '10px 20px';
+                    toast.style.borderRadius = '40px';
+                    toast.style.fontSize = '0.85rem';
+                    toast.style.zIndex = '999';
+                    toast.style.backdropFilter = 'blur(8px)';
+                    toast.style.fontWeight = '500';
+                    toast.style.pointerEvents = 'none';
+                    document.body.appendChild(toast);
+                    setTimeout(() => {
+                        toast.style.opacity = '0';
+                        setTimeout(() => toast.remove(), 300);
+                    }, 1800);
+                }).catch(() => {
+                    alert(`密码提示: ${password}`);
+                });
+            });
+
+            // 添加滚动视差效果（可选）
+            let lastScroll = 0;
+            window.addEventListener('scroll', () => {
+                const scrollY = window.scrollY;
+                const card = document.querySelector('.hero-card');
+                if (card) {
+                    card.style.transform = `translateY(${scrollY * 0.1}px)`;
+                }
+            });
+
+            // 如果非生日/非周年且天数达到特殊值，在祝福语中添加轻提醒
+            if (theme !== 'birthday' && theme !== 'anniversary' && (daysDiff === 100 || daysDiff === 200 || daysDiff === 365)) {
+                const blessingDiv = document.getElementById('blessingText');
+                const extraBadge = document.createElement('div');
+                extraBadge.style.marginTop = '16px';
+                extraBadge.style.fontSize = '0.85rem';
+                extraBadge.style.fontWeight = '500';
+                extraBadge.style.opacity = '0.8';
+                if (daysDiff === 100) extraBadge.innerHTML = '🎉 相识100天小纪念 🎉';
+                else if (daysDiff === 200) extraBadge.innerHTML = '🌸 相伴200天快乐 🌸';
+                else if (daysDiff === 365) extraBadge.innerHTML = '💫 相遇一周年 💫';
+                blessingDiv.appendChild(extraBadge);
+            }
+
+            // 控制台输出优雅日志
+            console.log(`[时光纪] 主题: ${theme} | 相识天数: ${daysDiff} | 当前日期: ${now.toISOString().slice(0,10)}`);
+        })();
+    </script>
+</body>
+</html>
